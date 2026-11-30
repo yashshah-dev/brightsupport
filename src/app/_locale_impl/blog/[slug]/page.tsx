@@ -16,6 +16,8 @@ function clampTitle(title: string, maxLength = 60): string {
   return `${title.slice(0, maxLength - 3).trimEnd()}...`;
 }
 
+const BASE_URL = 'https://www.brightsupport.com.au';
+
 const toFilterSlug = (value: string) =>
   value
     .toLowerCase()
@@ -41,7 +43,6 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: BlogPostPageProps): Promise<Metadata> {
   const { slug } = await params;
   const post = getBlogPost(slug);
-  const BASE_URL = 'https://www.brightsupport.com.au';
 
   if (!post) {
     return {
@@ -51,23 +52,33 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 
   const pageUrl = `${BASE_URL}/blog/${slug}/`;
   const seoTitle = post.seo?.metaTitle || post.title;
+  const description = post.seo?.metaDescription || post.metaDescription || post.excerpt;
+  const image = post.seo?.ogImage || post.featuredImage || post.coverImage;
+  const authorName = typeof post.author === 'string' ? post.author : post.author.name;
 
   return {
     title: clampTitle(seoTitle),
-    description: post.metaDescription || post.excerpt,
+    description,
     keywords: post.keywords,
+    authors: [{ name: authorName }],
     alternates: {
       canonical: pageUrl,
       languages: { en: pageUrl, 'x-default': pageUrl },
     },
     openGraph: {
-      title: post.title,
-      description: post.metaDescription || post.excerpt,
-      images: post.featuredImage ? [post.featuredImage] : [],
+      title: seoTitle,
+      description,
+      images: image ? [{ url: image, alt: post.imageAlt || post.title }] : [],
       type: 'article',
       url: pageUrl,
       publishedTime: post.publishedAt,
       modifiedTime: post.updatedAt,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: seoTitle,
+      description,
+      images: image ? [image] : [],
     },
   };
 }
@@ -123,9 +134,36 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   const relatedPosts = getRelatedPosts(post, 3);
   const faqItems = post.faqItems || [];
+  const pageUrl = `${BASE_URL}/blog/${slug}/`;
+  const authorName = typeof post.author === 'string' ? post.author : post.author.name;
+  const image = post.seo?.ogImage || post.featuredImage || post.coverImage;
 
   return (
     <main className="min-h-screen bg-white">
+      <StructuredData
+        type="BlogPosting"
+        data={{
+          url: pageUrl,
+          headline: post.title,
+          description: post.seo?.metaDescription || post.metaDescription || post.excerpt,
+          image,
+          datePublished: post.publishedAt,
+          dateModified: post.updatedAt,
+          authorName,
+          keywords: post.keywords,
+          articleSection: post.category,
+        }}
+      />
+      <StructuredData
+        type="BreadcrumbList"
+        data={{
+          items: [
+            { name: 'Home', item: `${BASE_URL}/` },
+            { name: 'Blog', item: `${BASE_URL}/blog/` },
+            { name: post.title, item: pageUrl },
+          ],
+        }}
+      />
       {faqItems.length > 0 && (
         <StructuredData type="FAQPage" data={{ questions: faqItems }} />
       )}
@@ -196,7 +234,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             <div className="relative w-full h-64 md:h-96 rounded-xl overflow-hidden shadow-lg">
               <Image
                 src={post.featuredImage || (post as any).coverImage}
-                alt={post.title}
+                alt={post.imageAlt || post.title}
                 fill
                 className="object-cover"
                 priority
@@ -351,7 +389,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                     {relatedPost.featuredImage && (
                       <Image
                         src={relatedPost.featuredImage}
-                        alt={relatedPost.title}
+                        alt={relatedPost.imageAlt || relatedPost.title}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-300"
                       />

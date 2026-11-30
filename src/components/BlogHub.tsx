@@ -327,7 +327,7 @@ export default function BlogHub({
                   {(post.featuredImage || post.coverImage) && (
                     <Image
                       src={post.featuredImage || post.coverImage || ''}
-                      alt={post.title}
+                      alt={post.imageAlt || post.title}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />
@@ -375,7 +375,7 @@ export default function BlogHub({
                   {(post.featuredImage || post.coverImage) && (
                     <Image
                       src={post.featuredImage || post.coverImage || ''}
-                      alt={post.title}
+                      alt={post.imageAlt || post.title}
                       fill
                       className="object-cover group-hover:scale-105 transition-transform duration-300"
                     />

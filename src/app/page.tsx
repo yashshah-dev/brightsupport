@@ -51,6 +51,7 @@ const homepageFaqs = [
 export default function RootPage() {
   return (
     <>
+      <StructuredData type="WebPage" />
       <StructuredData
         type="Service"
         data={{
