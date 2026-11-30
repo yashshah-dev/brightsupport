@@ -4,7 +4,7 @@ interface BreadcrumbItem {
 }
 
 interface StructuredDataProps {
-  type: 'Organization' | 'LocalBusiness' | 'Service' | 'FAQPage' | 'WebSite' | 'BreadcrumbList';
+  type: 'Organization' | 'LocalBusiness' | 'Service' | 'FAQPage' | 'WebSite' | 'WebPage' | 'BlogPosting' | 'BreadcrumbList';
   data?: Record<string, unknown> & { items?: BreadcrumbItem[] };
 }
 
@@ -214,6 +214,69 @@ export default function StructuredData({ type, data }: StructuredDataProps) {
             mainEntity: data?.mainEntity || formattedQuestions,
           };
         }
+
+      case 'WebPage':
+        return {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          '@id': `${baseUrl}/#webpage`,
+          url: `${baseUrl}/`,
+          name: 'NDIS Provider Shepparton | Disability Support Services | Bright Support',
+          description:
+            'Looking for trusted NDIS provider in Shepparton? Bright Support offers personalized disability support services, home care & support workers. Contact us today.',
+          isPartOf: { '@id': `${baseUrl}/#website` },
+          about: { '@id': `${baseUrl}/#organization` },
+          inLanguage: 'en-AU',
+          ...data,
+        };
+
+      case 'BlogPosting': {
+        const pageUrl = typeof data?.url === 'string' ? data.url : `${baseUrl}/blog/`;
+        const rawImage = typeof data?.image === 'string' ? data.image : '';
+        const imageUrl = rawImage
+          ? rawImage.startsWith('http')
+            ? rawImage
+            : `${baseUrl}${rawImage.startsWith('/') ? rawImage : `/${rawImage}`}`
+          : undefined;
+        const keywords = Array.isArray(data?.keywords)
+          ? data.keywords.filter((keyword): keyword is string => typeof keyword === 'string').join(', ')
+          : typeof data?.keywords === 'string'
+            ? data.keywords
+            : undefined;
+
+        return {
+          '@context': 'https://schema.org',
+          '@type': 'BlogPosting',
+          '@id': `${pageUrl}#article`,
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': pageUrl,
+          },
+          headline: data?.headline,
+          description: data?.description,
+          ...(imageUrl ? { image: [imageUrl] } : {}),
+          datePublished: data?.datePublished,
+          dateModified: data?.dateModified,
+          author: {
+            '@type': 'Organization',
+            '@id': `${baseUrl}/#organization`,
+            name: typeof data?.authorName === 'string' ? data.authorName : 'Bright Support',
+            url: `${baseUrl}/`,
+          },
+          publisher: {
+            '@type': 'Organization',
+            '@id': `${baseUrl}/#organization`,
+            name: 'Bright Support',
+            logo: {
+              '@type': 'ImageObject',
+              url: `${baseUrl}/images/logo-new-1400.webp`,
+            },
+          },
+          ...(keywords ? { keywords } : {}),
+          ...(typeof data?.articleSection === 'string' ? { articleSection: data.articleSection } : {}),
+          inLanguage: 'en-AU',
+        };
+      }
 
       case 'WebSite':
         return {

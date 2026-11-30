@@ -44,6 +44,8 @@ const priorityBlogSlugs = new Set([
   'ndis-success-stories-our-participants-achieved-goals',
   'physiotherapy-under-ndis-services-costs-how-access',
   'understanding-your-ndis-plan-complete-guide-shepparton-participants',
+  'ndis-community-access-shepparton',
+  'building-independent-living-skills-at-home',
 ]);
 
 const mainPages = [

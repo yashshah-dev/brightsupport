@@ -44,6 +44,8 @@ export default function BlogPage() {
             Start with these high-value guides and service pages most requested by participants and referrers.
           </p>
           <ul className="list-disc list-inside text-slate-700 space-y-2 mb-8">
+            <li><Link href="/blog/ndis-community-access-shepparton/" className="text-indigo-700 underline">NDIS Community Access in Shepparton</Link></li>
+            <li><Link href="/blog/building-independent-living-skills-at-home/" className="text-indigo-700 underline">Building Independent Living Skills at Home</Link></li>
             <li><Link href="/blog/how-to-choose-the-best-ndis-provider-in-shepparton/" className="text-indigo-700 underline">How to Choose the Best NDIS Provider in Shepparton</Link></li>
             <li><Link href="/blog/how-to-verify-registered-ndis-provider-shepparton/" className="text-indigo-700 underline">How to Verify a Registered NDIS Provider in Shepparton</Link></li>
             <li><Link href="/blog/ndis-success-stories-our-participants-achieved-goals/" className="text-indigo-700 underline">NDIS Success Stories: Participant Outcomes</Link></li>

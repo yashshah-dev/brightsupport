@@ -19,6 +19,7 @@ export interface BlogPost {
   category: string;
   tags: string[];
   featuredImage?: string;
+  imageAlt?: string;
   readingTime: number | string;
   keywords?: string[];
   metaDescription?: string;
